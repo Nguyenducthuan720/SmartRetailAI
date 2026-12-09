@@ -1,0 +1,70 @@
+name: smartretailai
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: smartretail
+      POSTGRES_PASSWORD: ${DB_OWNER_PASSWORD:?Set DB_OWNER_PASSWORD in .env}
+    volumes:
+      - retail-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d smartretail"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  setup:
+    image: smartretailai-backend
+    pull_policy: never
+    command: ["setup-db"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__Setup: "Host=db;Database=smartretail;Username=postgres"
+      PGPASSWORD: ${DB_OWNER_PASSWORD:?}
+      Database__AppPassword: ${DB_APP_PASSWORD:?}
+      Database__AiPassword: ${DB_AI_PASSWORD:?}
+
+  backend:
+    image: smartretailai-backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    environment:
+      ConnectionStrings__Retail: "Host=db;Database=smartretail;Username=smartretail_app"
+      PGPASSWORD: ${DB_APP_PASSWORD:?}
+      AiService__BaseUrl: http://ai-service:8000
+      Retail__OpenApi: "true"
+    volumes:
+      - retail-keys:/root/.aspnet/DataProtection-Keys
+  ai-service:
+    build: ./ai-service
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    environment:
+      AI__DatabaseUrl: host=db dbname=smartretail user=retail_ai
+      PGPASSWORD: ${DB_AI_PASSWORD:?}
+      OMP_NUM_THREADS: "2"
+    volumes:
+      - ./datasets:/datasets:ro
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+    environment:
+      API_UPSTREAM: http://backend:8080
+    volumes:
+      - ./infrastructure/nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+    ports:
+      - "127.0.0.1:8080:80"
+
+volumes:
+  retail-data:
+  retail-keys:

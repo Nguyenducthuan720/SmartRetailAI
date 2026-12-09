@@ -1,0 +1,32 @@
+# ERD · SmartRetailAI
+
+```mermaid
+erDiagram
+    tenant ||--o{ member : "có thành viên"
+    tenant ||--o{ branch : "vận hành"
+    tenant ||--o{ product : "quản lý"
+    tenant ||--o{ category : "phân loại"
+    category o|--o{ product : "nhóm sản phẩm"
+    branch ||--o{ promotion : "áp dụng tại"
+    product ||--o{ promotion : "có lịch khuyến mãi"
+    member ||--o{ branch_access : "được giao quyền"
+    branch ||--o{ branch_access : "giới hạn quyền"
+    branch ||--o{ sales_order : "xuất đơn"
+    sales_order ||--o{ sales_line : "gồm"
+    product ||--o{ sales_line : "được bán"
+    branch ||--o{ stock_balance : "giữ tồn"
+    product ||--o{ stock_balance : "có số dư"
+    sales_line o|--o{ stock_event : "giữ hoặc xuất hàng"
+    branch ||--o{ stock_event : "kho phát sinh"
+    branch o|--o{ stock_event : "kho đích khi chuyển"
+    product ||--o{ stock_event : "biến động"
+    member ||--o{ stock_event : "thực hiện"
+    stock_event ||--|{ stock_observation : "ghi nhận tồn khả dụng"
+    stock_balance ||--o{ stock_observation : "lịch sử theo kho và SKU"
+    branch ||--o{ forecast : "phạm vi dự báo"
+    product ||--o{ forecast : "được dự báo"
+    forecast ||--o{ forecast_day : "dự báo từng ngày"
+    forecast ||--o{ replenishment : "căn cứ đề xuất"
+    member o|--o{ replenishment : "duyệt đặt"
+    replenishment o|--o| stock_event : "nhận đủ một lần"
+```

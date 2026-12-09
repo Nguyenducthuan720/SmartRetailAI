@@ -1,0 +1,18 @@
+server {
+    listen 80;
+    root /usr/share/nginx/html;
+
+    location /swagger {
+        proxy_pass ${API_UPSTREAM};
+        proxy_set_header Host $http_host;
+    }
+
+    location /api/ {
+        proxy_pass ${API_UPSTREAM};
+        proxy_set_header Host $http_host;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

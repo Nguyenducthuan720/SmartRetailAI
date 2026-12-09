@@ -1,0 +1,8 @@
+**
+!backend/
+!backend/**
+backend/**/bin/
+backend/**/obj/
+backend/tests/
+!database/
+!database/001-schema.sql

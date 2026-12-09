@@ -1,0 +1,28 @@
+# Cấu hình cục bộ
+.env
+.env.*
+!.env.example
+
+# ASP.NET Core
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+TestResults/
+
+# React và TypeScript
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+datasets/m5/
+
+# Hệ điều hành
+.DS_Store
+Thumbs.db

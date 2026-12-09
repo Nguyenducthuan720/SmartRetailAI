@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <Compile Remove="**/Infrastructure/**/*.cs" />
+    <Compile Include="../BuildingBlocks/Domain/**/*.cs;../BuildingBlocks/Application/**/*.cs" />
+  </ItemGroup>
+</Project>
